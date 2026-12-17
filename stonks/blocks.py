@@ -77,7 +77,7 @@ def short_exchange(name: str) -> str:
 
 
 def quote_blocks(q: Quote, p: Profile | None) -> list[dict]:
-    """Compact layout: small logo + name line, then price and one line of stats."""
+    """Compact layout: name line, price line, stats line, all in one block."""
     currency = p.currency if p else "USD"
     emoji, _ = vibe(q.change_pct)
     sign = "+" if q.change >= 0 else ""
@@ -85,10 +85,6 @@ def quote_blocks(q: Quote, p: Profile | None) -> list[dict]:
     title = f"*{q.symbol}*" + (f" · {p.name}" if p else "")
     if p and p.exchange:
         title += f" · {short_exchange(p.exchange)}"
-    header: list[dict] = []
-    if p and p.logo:
-        header.append({"type": "image", "image_url": p.logo, "alt_text": q.symbol})
-    header.append({"type": "mrkdwn", "text": title})
 
     stats = [
         f"Open {fmt_money(q.open, currency)}",
@@ -98,15 +94,14 @@ def quote_blocks(q: Quote, p: Profile | None) -> list[dict]:
     if mcap:
         stats.append(f"Mkt cap {mcap}")
 
-    body = (
+    # One block on purpose: Slack puts fixed spacing between blocks.
+    text = (
+        f"{title}\n"
         f"*{fmt_money(q.price, currency)}*  "
         f"{sign}{q.change:,.2f} ({sign}{q.change_pct:.2f}%) {emoji}\n"
         + "  ·  ".join(stats)
     )
-    return [
-        {"type": "context", "elements": header},
-        {"type": "section", "text": {"type": "mrkdwn", "text": body}},
-    ]
+    return [{"type": "section", "text": {"type": "mrkdwn", "text": text}}]
 
 
 def error_block(text: str) -> dict:

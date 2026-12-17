@@ -84,7 +84,7 @@ def test_build_blocks_multi():
     assert "🔥🗑️🔥" in text
     assert "Mkt cap $3.70T" in text and "Range $246.10 – $251.00" in text
     assert "· NASDAQ" in text and "GLOBAL MARKET" not in text
-    assert "accessory" not in text  # logo is the small context image, not the big accessory
+    assert "accessory" not in text and "context" not in text  # one compact block per quote
     assert "no quote found for `NOPE`" in text
     assert "doesn't look like a ticker" in text
     assert fallback == "AAPL 250.50 (+1.31%) · GME 20.00 (-11.11%)"
@@ -112,4 +112,4 @@ def test_read_git_sha(tmp_path):
 def test_version():
     import stonks
 
-    assert stonks.__version__ == "1.0.0"
+    assert stonks.__version__ == "1.0.1"
