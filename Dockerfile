@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
@@ -5,7 +6,15 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 COPY stonks ./stonks
-RUN pip install --no-cache-dir . && useradd --system --uid 10001 stonks
+
+# Bake the git commit into the image so the logs show exactly what's running.
+# Uses the GIT_SHA build arg if given, otherwise reads .git from the build context.
+ARG GIT_SHA=
+RUN --mount=type=bind,target=/src \
+    sha="${GIT_SHA:-$(python /src/stonks/version.py /src)}" && \
+    echo "${sha:-unknown}" > stonks/GIT_SHA && \
+    pip install --no-cache-dir . && \
+    useradd --system --uid 10001 stonks
 
 USER stonks
 CMD ["python", "-m", "stonks"]

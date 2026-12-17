@@ -93,3 +93,23 @@ def test_build_blocks_multi():
 def test_build_blocks_help():
     blocks, _ = build_blocks(make_finnhub(), "")
     assert "Usage" in blocks[0]["text"]["text"]
+
+
+def test_read_git_sha(tmp_path):
+    from stonks.version import read_git_sha
+
+    git = tmp_path / ".git"
+    (git / "refs/heads").mkdir(parents=True)
+    (git / "HEAD").write_text("ref: refs/heads/main\n")
+    assert read_git_sha(tmp_path) is None
+    (git / "packed-refs").write_text("# pack-refs\nabc123 refs/heads/main\n")
+    assert read_git_sha(tmp_path) == "abc123"
+    (git / "refs/heads/main").write_text("def456\n")
+    assert read_git_sha(tmp_path) == "def456"
+    assert read_git_sha(tmp_path / "nope") is None
+
+
+def test_version():
+    import stonks
+
+    assert stonks.__version__ == "1.0.0"

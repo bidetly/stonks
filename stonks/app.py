@@ -10,7 +10,9 @@ from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
 from .blocks import HELP_TEXT, MAX_SYMBOLS, error_block, parse_symbols, quote_blocks, valid_symbol
+from . import __version__
 from .finnhub import Finnhub, QuoteError
+from .version import git_sha
 
 log = logging.getLogger("stonks")
 
@@ -65,8 +67,10 @@ def main() -> None:
         level=os.environ.get("LOG_LEVEL", "INFO"),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    log.info("stonks v%s (commit %s)", __version__, git_sha())
     missing = [k for k in ("SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "FINNHUB_API_KEY") if not os.environ.get(k)]
     if missing:
+        log.error("missing environment variables: %s", ", ".join(missing))
         sys.exit(f"missing environment variables: {', '.join(missing)}")
 
     finnhub = Finnhub(os.environ["FINNHUB_API_KEY"])

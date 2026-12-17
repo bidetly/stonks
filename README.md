@@ -68,3 +68,6 @@ Errors (bad ticker, rate limit) are always sent only to the person who ran the c
 - `stonks/blocks.py`: Block Kit formatting and the 🚀/📉 vibes
 
 Not financial advice.
+
+## Versioning
+The version lives in `stonks/__init__.py` (semver, releases tagged `vX.Y.Z`). At startup the bot logs the version and the git commit it was built from, e.g. `stonks v1.0.0 (commit 34f73bb8456f)`. The commit is read from `.git` at image build time; pass `--build-arg GIT_SHA=...` (or set `STONKS_GIT_SHA`) to override it. `/stonks help` shows the version too.

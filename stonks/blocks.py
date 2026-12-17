@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from . import __version__
 from .finnhub import Profile, Quote
 
 SYMBOL_RE = re.compile(r"^[A-Z0-9.\-:^=]{1,20}$")
@@ -12,7 +13,8 @@ MAX_SYMBOLS = 5
 HELP_TEXT = (
     "*Usage:* `/stonks <symbol> [symbol ...]`\n"
     "Examples: `/stonks AAPL`, `/stonks tsla gme nvda`\n"
-    f"Up to {MAX_SYMBOLS} symbols at once. Not financial advice. 🦍"
+    f"Up to {MAX_SYMBOLS} symbols at once. Not financial advice. 🦍\n"
+    f"_stonks v{__version__}_"
 )
 
 

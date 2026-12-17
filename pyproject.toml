@@ -1,6 +1,6 @@
 [project]
 name = "stonks"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Slack /stonks bot: stock quotes over Socket Mode"
 requires-python = ">=3.11"
 dependencies = [
@@ -17,6 +17,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["stonks"]
+
+[tool.setuptools.dynamic]
+version = {attr = "stonks.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
