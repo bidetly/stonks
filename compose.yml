@@ -1,0 +1,22 @@
+services:
+  stonks:
+    build: .
+    image: stonks:latest
+    container_name: stonks
+    restart: unless-stopped
+    # Values come from a .env file next to this compose file
+    # (or from the project's environment settings in Arcane).
+    environment:
+      SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN:?set SLACK_BOT_TOKEN}
+      SLACK_APP_TOKEN: ${SLACK_APP_TOKEN:?set SLACK_APP_TOKEN}
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:?set FINNHUB_API_KEY}
+      STONKS_PUBLIC: ${STONKS_PUBLIC:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

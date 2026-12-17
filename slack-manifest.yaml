@@ -1,0 +1,23 @@
+display_information:
+  name: stonks
+  description: Stock quotes, stonks and tendies
+  background_color: "#0b6e4f"
+features:
+  bot_user:
+    display_name: stonks
+    always_online: true
+  slash_commands:
+    - command: /stonks
+      description: Look up a stock quote
+      usage_hint: "AAPL [TSLA GME ...]"
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - commands
+settings:
+  interactivity:
+    is_enabled: false
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false

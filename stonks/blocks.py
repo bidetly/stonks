@@ -1,0 +1,113 @@
+"""Block Kit rendering for quotes. Pure functions, easy to test."""
+
+from __future__ import annotations
+
+import re
+
+from .finnhub import Profile, Quote
+
+SYMBOL_RE = re.compile(r"^[A-Z0-9.\-:^=]{1,20}$")
+MAX_SYMBOLS = 5
+
+HELP_TEXT = (
+    "*Usage:* `/stonks <symbol> [symbol ...]`\n"
+    "Examples: `/stonks AAPL`, `/stonks tsla gme nvda`\n"
+    f"Up to {MAX_SYMBOLS} symbols at once. Not financial advice. 🦍"
+)
+
+
+def parse_symbols(text: str) -> list[str]:
+    """Split the slash command text into clean, de-duplicated, upper-case symbols."""
+    seen: list[str] = []
+    for raw in re.split(r"[\s,]+", text or ""):
+        sym = raw.strip().lstrip("$").upper()
+        if sym and sym not in seen:
+            seen.append(sym)
+    return seen
+
+
+def valid_symbol(sym: str) -> bool:
+    return bool(SYMBOL_RE.match(sym))
+
+
+def vibe(change_pct: float) -> tuple[str, str]:
+    """(emoji, tagline) for a given daily move."""
+    if change_pct >= 10:
+        return "🚀🚀🚀", "to the moon, tendies for everyone"
+    if change_pct >= 5:
+        return "🚀🚀", "stonks only go up"
+    if change_pct >= 1:
+        return "🚀", "tendies secured"
+    if change_pct > 0:
+        return "📈", "green is green"
+    if change_pct == 0:
+        return "😐", "crab market"
+    if change_pct > -1:
+        return "📉", "just a dip"
+    if change_pct > -5:
+        return "📉🩸", "buy the dip?"
+    if change_pct > -10:
+        return "💎🙌", "diamond hands time"
+    return "🔥🗑️🔥", "wendy's is hiring"
+
+
+def fmt_money(v: float, currency: str = "USD") -> str:
+    prefix = "$" if currency == "USD" else ""
+    suffix = "" if currency == "USD" else f" {currency}"
+    decimals = 4 if 0 < abs(v) < 1 else 2
+    return f"{prefix}{v:,.{decimals}f}{suffix}"
+
+
+def fmt_market_cap(millions: float | None) -> str | None:
+    if not millions:
+        return None
+    dollars = millions * 1_000_000
+    for unit, div in (("T", 1e12), ("B", 1e9), ("M", 1e6)):
+        if dollars >= div:
+            return f"${dollars / div:,.2f}{unit}"
+    return f"${dollars:,.0f}"
+
+
+def quote_blocks(q: Quote, p: Profile | None) -> list[dict]:
+    currency = p.currency if p else "USD"
+    emoji, tagline = vibe(q.change_pct)
+    sign = "+" if q.change >= 0 else ""
+    title = f"*{q.symbol}*" + (f" · {p.name}" if p else "")
+    if p and p.exchange:
+        title += f"  _({p.exchange})_"
+
+    headline = (
+        f"{title}\n"
+        f"*{fmt_money(q.price, currency)}*  "
+        f"{sign}{q.change:,.2f} ({sign}{q.change_pct:.2f}%) {emoji}"
+    )
+    section: dict = {"type": "section", "text": {"type": "mrkdwn", "text": headline}}
+    if p and p.logo:
+        section["accessory"] = {"type": "image", "image_url": p.logo, "alt_text": q.symbol}
+
+    fields = [
+        f"*Open*\n{fmt_money(q.open, currency)}",
+        f"*Prev close*\n{fmt_money(q.prev_close, currency)}",
+        f"*Day range*\n{fmt_money(q.low, currency)} – {fmt_money(q.high, currency)}",
+    ]
+    mcap = fmt_market_cap(p.market_cap_m if p else None)
+    if mcap:
+        fields.append(f"*Market cap*\n{mcap}")
+
+    return [
+        section,
+        {"type": "section", "fields": [{"type": "mrkdwn", "text": f} for f in fields]},
+        {
+            "type": "context",
+            "elements": [
+                {
+                    "type": "mrkdwn",
+                    "text": f"_{tagline}_ · as of <!date^{q.timestamp}^{{date_short_pretty}} {{time}}|{q.timestamp}>",
+                }
+            ],
+        },
+    ]
+
+
+def error_block(text: str) -> dict:
+    return {"type": "section", "text": {"type": "mrkdwn", "text": f":warning: {text}"}}
