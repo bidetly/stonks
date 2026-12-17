@@ -112,4 +112,27 @@ def test_read_git_sha(tmp_path):
 def test_version():
     import stonks
 
-    assert stonks.__version__ == "1.0.1"
+    assert stonks.__version__ == "1.0.2"
+
+
+def test_github_sha_fallback(monkeypatch):
+    import io
+    import json as _json
+
+    from stonks import version
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(version.urllib.request, "urlopen", lambda req, timeout: Resp(_json.dumps({"sha": "feed1234"}).encode()))
+    assert version.github_sha() == "feed1234"
+
+    def boom(req, timeout):
+        raise OSError("offline")
+
+    monkeypatch.setattr(version.urllib.request, "urlopen", boom)
+    assert version.github_sha() is None
