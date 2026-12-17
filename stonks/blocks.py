@@ -70,7 +70,7 @@ def fmt_market_cap(millions: float | None) -> str | None:
 
 def quote_blocks(q: Quote, p: Profile | None) -> list[dict]:
     currency = p.currency if p else "USD"
-    emoji, tagline = vibe(q.change_pct)
+    emoji, _ = vibe(q.change_pct)
     sign = "+" if q.change >= 0 else ""
     title = f"*{q.symbol}*" + (f" · {p.name}" if p else "")
     if p and p.exchange:
@@ -85,28 +85,7 @@ def quote_blocks(q: Quote, p: Profile | None) -> list[dict]:
     if p and p.logo:
         section["accessory"] = {"type": "image", "image_url": p.logo, "alt_text": q.symbol}
 
-    fields = [
-        f"*Open*\n{fmt_money(q.open, currency)}",
-        f"*Prev close*\n{fmt_money(q.prev_close, currency)}",
-        f"*Day range*\n{fmt_money(q.low, currency)} – {fmt_money(q.high, currency)}",
-    ]
-    mcap = fmt_market_cap(p.market_cap_m if p else None)
-    if mcap:
-        fields.append(f"*Market cap*\n{mcap}")
-
-    return [
-        section,
-        {"type": "section", "fields": [{"type": "mrkdwn", "text": f} for f in fields]},
-        {
-            "type": "context",
-            "elements": [
-                {
-                    "type": "mrkdwn",
-                    "text": f"_{tagline}_ · as of <!date^{q.timestamp}^{{date_short_pretty}} {{time}}|{q.timestamp}>",
-                }
-            ],
-        },
-    ]
+    return [section]
 
 
 def error_block(text: str) -> dict:

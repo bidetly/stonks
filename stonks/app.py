@@ -50,7 +50,7 @@ def create_app(finnhub: Finnhub, command: str = "/stonks", public: bool = True) 
     def stonks(ack, command, respond):
         ack()  # Slack wants this within 3 seconds; the quote comes after.
         blocks, fallback = build_blocks(finnhub, command.get("text", ""))
-        has_quote = any(b.get("type") == "section" and "fields" in b for b in blocks)
+        has_quote = fallback not in ("no quotes", "stonks help")
         respond(
             blocks=blocks,
             text=fallback,

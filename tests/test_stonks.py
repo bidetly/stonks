@@ -80,8 +80,9 @@ def test_rate_limit():
 def test_build_blocks_multi():
     blocks, fallback = build_blocks(make_finnhub(), "aapl gme nope <x>")
     text = json.dumps(blocks, ensure_ascii=False)
-    assert "Apple Inc" in text and "$3.70T" in text and "🚀" in text
-    assert "wendy's is hiring" in text
+    assert "Apple Inc" in text and "$250.50" in text and "🚀" in text
+    assert "🔥🗑️🔥" in text
+    assert "Prev close" not in text  # compact output: one section per quote
     assert "no quote found for `NOPE`" in text
     assert "doesn't look like a ticker" in text
     assert fallback == "AAPL 250.50 (+1.31%) · GME 20.00 (-11.11%)"
