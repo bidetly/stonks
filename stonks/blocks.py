@@ -68,24 +68,43 @@ def fmt_market_cap(millions: float | None) -> str | None:
     return f"${dollars:,.0f}"
 
 
+def short_exchange(name: str) -> str:
+    """'NASDAQ NMS - GLOBAL MARKET' -> 'NASDAQ', 'NEW YORK STOCK EXCHANGE, INC.' stays readable."""
+    name = name.split(" - ")[0].replace(" NMS", "").strip()
+    return {"NEW YORK STOCK EXCHANGE, INC.": "NYSE"}.get(name, name)
+
+
 def quote_blocks(q: Quote, p: Profile | None) -> list[dict]:
+    """Compact layout: small logo + name line, then price and one line of stats."""
     currency = p.currency if p else "USD"
     emoji, _ = vibe(q.change_pct)
     sign = "+" if q.change >= 0 else ""
+
     title = f"*{q.symbol}*" + (f" · {p.name}" if p else "")
     if p and p.exchange:
-        title += f"  _({p.exchange})_"
-
-    headline = (
-        f"{title}\n"
-        f"*{fmt_money(q.price, currency)}*  "
-        f"{sign}{q.change:,.2f} ({sign}{q.change_pct:.2f}%) {emoji}"
-    )
-    section: dict = {"type": "section", "text": {"type": "mrkdwn", "text": headline}}
+        title += f" · {short_exchange(p.exchange)}"
+    header: list[dict] = []
     if p and p.logo:
-        section["accessory"] = {"type": "image", "image_url": p.logo, "alt_text": q.symbol}
+        header.append({"type": "image", "image_url": p.logo, "alt_text": q.symbol})
+    header.append({"type": "mrkdwn", "text": title})
 
-    return [section]
+    stats = [
+        f"Open {fmt_money(q.open, currency)}",
+        f"Range {fmt_money(q.low, currency)} – {fmt_money(q.high, currency)}",
+    ]
+    mcap = fmt_market_cap(p.market_cap_m if p else None)
+    if mcap:
+        stats.append(f"Mkt cap {mcap}")
+
+    body = (
+        f"*{fmt_money(q.price, currency)}*  "
+        f"{sign}{q.change:,.2f} ({sign}{q.change_pct:.2f}%) {emoji}\n"
+        + "  ·  ".join(stats)
+    )
+    return [
+        {"type": "context", "elements": header},
+        {"type": "section", "text": {"type": "mrkdwn", "text": body}},
+    ]
 
 
 def error_block(text: str) -> dict:

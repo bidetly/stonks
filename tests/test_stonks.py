@@ -82,7 +82,9 @@ def test_build_blocks_multi():
     text = json.dumps(blocks, ensure_ascii=False)
     assert "Apple Inc" in text and "$250.50" in text and "🚀" in text
     assert "🔥🗑️🔥" in text
-    assert "Prev close" not in text  # compact output: one section per quote
+    assert "Mkt cap $3.70T" in text and "Range $246.10 – $251.00" in text
+    assert "· NASDAQ" in text and "GLOBAL MARKET" not in text
+    assert "accessory" not in text  # logo is the small context image, not the big accessory
     assert "no quote found for `NOPE`" in text
     assert "doesn't look like a ticker" in text
     assert fallback == "AAPL 250.50 (+1.31%) · GME 20.00 (-11.11%)"
