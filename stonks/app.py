@@ -9,7 +9,7 @@ import sys
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
-from .blocks import HELP_TEXT, MAX_SYMBOLS, error_block, parse_symbols, quote_blocks, valid_symbol
+from .blocks import HELP_TEXT, HELP_WORDS, MAX_SYMBOLS, error_block, parse_symbols, quote_blocks, valid_symbol
 from . import __version__
 from .finnhub import Finnhub, QuoteError
 from .version import git_sha
@@ -20,7 +20,7 @@ log = logging.getLogger("stonks")
 def build_blocks(finnhub: Finnhub, text: str) -> tuple[list[dict], str]:
     """Turn the slash command text into (blocks, fallback_text)."""
     symbols = parse_symbols(text)
-    if not symbols or symbols[0] in ("HELP", "?"):
+    if not symbols or symbols[0] in HELP_WORDS:
         return [{"type": "section", "text": {"type": "mrkdwn", "text": HELP_TEXT}}], "stonks help"
 
     blocks: list[dict] = []

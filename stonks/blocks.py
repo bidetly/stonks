@@ -10,10 +10,16 @@ from .finnhub import Profile, Quote
 SYMBOL_RE = re.compile(r"^[A-Z0-9.\-:^=]{1,20}$")
 MAX_SYMBOLS = 5
 
+HELP_WORDS = ("--HELP", "-H", "HELP", "?")
 HELP_TEXT = (
+    "*/stonks* — stock quotes, stonks and tendies 🍗🚀\n"
     "*Usage:* `/stonks <symbol> [symbol ...]`\n"
-    "Examples: `/stonks AAPL`, `/stonks tsla gme nvda`\n"
-    f"Up to {MAX_SYMBOLS} symbols at once. Not financial advice. 🦍\n"
+    "• `/stonks AAPL` · one quote\n"
+    "• `/stonks tsla gme nvda` · up to "
+    f"{MAX_SYMBOLS} at once (spaces or commas, `$` optional)\n"
+    "• `/stonks --help` · this help\n"
+    "Each quote shows price, daily change, open, day range and market cap. "
+    "Quotes come from Finnhub. Not financial advice. 🦍\n"
     f"_stonks v{__version__}_"
 )
 

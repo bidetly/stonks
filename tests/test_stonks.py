@@ -112,7 +112,7 @@ def test_read_git_sha(tmp_path):
 def test_version():
     import stonks
 
-    assert stonks.__version__ == "1.0.2"
+    assert stonks.__version__ == "1.0.3"
 
 
 def test_github_sha_fallback(monkeypatch):
@@ -136,3 +136,9 @@ def test_github_sha_fallback(monkeypatch):
 
     monkeypatch.setattr(version.urllib.request, "urlopen", boom)
     assert version.github_sha() is None
+
+
+@pytest.mark.parametrize("text", ["", "help", "--help", "-h", "?"])
+def test_help_variants(text):
+    blocks, fallback = build_blocks(make_finnhub(), text)
+    assert fallback == "stonks help" and "--help" in blocks[0]["text"]["text"]
